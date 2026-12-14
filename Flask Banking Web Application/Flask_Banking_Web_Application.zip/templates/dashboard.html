@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>CloudBank Analytics Dashboard</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- HEADER -->
+
+    <div class="header">
+
+        <h1>CloudBank Analytics</h1>
+
+        <h3>Hello, {{ name }}!</h3>
+
+        <div>
+            <a href="{{ url_for('analytics') }}"
+               class="logout analytics">
+                Analytics
+            </a>
+
+            <a href="{{ url_for('logout') }}"
+               class="logout">
+                Logout
+            </a>
+        </div>
+
+    </div>
+
+
+    <!-- FLASH MESSAGES -->
+
+    {% with messages = get_flashed_messages() %}
+
+        {% for message in messages %}
+
+            <div class="message">
+                {{ message }}
+            </div>
+
+        {% endfor %}
+
+    {% endwith %}
+
+
+    <!-- ACCOUNT BALANCE -->
+
+    <div class="balance">
+
+        <h2>Available Account Balance</h2>
+
+        <h1>
+            ₹ {{ "%.2f"|format(balance) }}
+        </h1>
+
+    </div>
+
+
+    <!-- DEPOSIT -->
+
+    <div class="card">
+
+        <h2>Deposit Money</h2>
+
+        <form action="{{ url_for('deposit') }}"
+              method="POST">
+	<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <input
+                type="number"
+                name="amount"
+                placeholder="Enter deposit amount"
+                min="0.01"
+                max="100000"
+                step="0.01"
+                required
+            >
+
+            <button type="submit">
+                Deposit
+            </button>
+
+        </form>
+
+    </div>
+
+
+    <!-- WITHDRAW -->
+
+    <div class="card">
+
+        <h2>Withdraw Money</h2>
+
+        <form action="{{ url_for('withdraw') }}"
+              method="POST">
+	<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <input
+                type="number"
+                name="amount"
+                placeholder="Enter withdrawal amount"
+                min="0.01"
+                max="100000"
+                step="0.01"
+                required
+            >
+
+            <button type="submit"
+                    class="withdraw">
+                Withdraw
+            </button>
+
+        </form>
+
+    </div>
+
+
+    <!-- TRANSFER -->
+
+    <div class="card">
+
+        <h2>Transfer Money</h2>
+
+        <form action="{{ url_for('transfer') }}"
+              method="POST">
+	<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <input
+                type="email"
+                name="recipient_email"
+                placeholder="Recipient email address"
+                required
+            >
+
+            <br>
+
+            <input
+                type="number"
+                name="amount"
+                placeholder="Enter transfer amount"
+                min="0.01"
+                max="100000"
+                step="0.01"
+                required
+            >
+
+            <br>
+
+            <button type="submit"
+                    class="transfer">
+                Transfer Money
+            </button>
+
+        </form>
+
+    </div>
+
+
+    <!-- TRANSACTION HISTORY -->
+
+    <div class="card">
+
+        <h2>Recent Transactions</h2>
+
+        {% if transactions %}
+
+            {% for transaction in transactions %}
+
+                <div class="transaction">
+
+                    <div class="transaction-top">
+
+                        <strong class="transaction-type">
+                            {{ transaction.type }}
+                        </strong>
+
+                        <strong class="transaction-amount">
+                            ₹ {{ "%.2f"|format(transaction.amount) }}
+                        </strong>
+
+                    </div>
+
+                    {% if transaction.display_date and transaction.display_time %}
+
+                        <small class="transaction-date">
+                            Date: {{ transaction.display_date }}
+                            | Time: {{ transaction.display_time }} IST
+                        </small>
+
+                    {% else %}
+
+                        <small class="transaction-date">
+                            Date and time unavailable
+                        </small>
+
+                    {% endif %}
+
+                    {% if transaction.recipient %}
+
+                        <small class="transaction-details">
+                            To: {{ transaction.recipient }}
+                        </small>
+
+                    {% endif %}
+
+                    {% if transaction.sender %}
+
+                        <small class="transaction-details">
+                            From: {{ transaction.sender }}
+                        </small>
+
+                    {% endif %}
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <p>No transactions yet.</p>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}?v=2"></script>
+</body>
+</html>
